@@ -4,6 +4,79 @@ Agency is a Python toolkit for coordinating multi-step agent plans on your own m
 
 The core runs offline on Python 3.10+ with only the standard library; basic local runs need no browser, Git, provider CLIs or network access. The Linux Chrome/Chromium browser walkthrough and integrations for model providers, Git/GitHub, remote hosts and Slack are optional. You choose the hosts and approve gated actions. Local ledger and memory commands write when invoked, and read-only branch verification (`agency.landing`) queries the named repository's remote on invocation.
 
+## Illustrated walkthrough
+
+These ten diagrams describe Agency’s architecture, from the system map to delivery of a reviewed change. The first seven cover the core workflow. The last three cover optional features that you set up and approve separately. Agency does not provide autonomous chat-driven coordination, unattended dispatch, cloud worker provisioning, automatic rule learning, production access controls, automatic merge or deployment. The [Architecture Map](docs/architecture.md) lists the modules, tests and limits.
+
+- **Core:** [1 How Agency works](#1-how-agency-works) · [2 Ten specialist roles](#2-ten-specialist-roles) · [3 Building a worker](#3-building-a-worker) · [4 Parallel work and dependencies](#4-parallel-work-and-dependencies) · [5 Handoffs and recovery](#5-handoffs-and-recovery) · [6 Learning from a correction](#6-learning-from-a-correction) · [7 Verifying the change](#7-verifying-the-change)
+- **Optional:** [8 Choosing a worker host](#8-choosing-a-worker-host) · [9 Slack requests and recovery](#9-slack-requests-and-recovery) · [10 Delivering a reviewed change](#10-delivering-a-reviewed-change)
+
+### 1 How Agency works
+
+![Diagram 1: How Agency works](docs/diagrams/01.png)
+
+This is the system map. A plan names its tasks, inputs, guides and dependencies. The coordinator checks the plan, runs the tasks that are ready and records a trace. Missing inputs pause the dependent work, and an invalid plan fails before any task runs. See the [Contract](#contract).
+
+Team runs can also use the optional [supervisor](docs/supervision.md), which requires approval of an exact preview and keeps durable local records of each role’s state. Worker hosts, Slack and Git delivery connect through separate optional modules.
+
+### 2 Ten specialist roles
+
+![Diagram 2: Ten specialist roles](docs/diagrams/02.png)
+
+The built-in roles are planner, architect, researcher, builder, debugger, tester, reviewer, auditor, analyst and writer. A team template uses only the roles it needs. Roles shape a worker’s instructions; they do not grant system or repository permissions.
+
+### 3 Building a worker
+
+![Diagram 3: Building a worker](docs/diagrams/03.png)
+
+An [offline team assembly](docs/assembly.md) shows each worker’s role, guides and selected context before anything runs. You choose which [starter guides](#skill-guides) to offer and which roles may receive them. The preview dispatches no work.
+
+### 4 Parallel work and dependencies
+
+![Diagram 4: Parallel work and dependencies](docs/diagrams/04.png)
+
+Independent tasks can run at the same time, while a dependent task waits for every result it needs. A missing input pauses only the work that depends on it. In a JSON plan, tasks at the same step run in parallel, and a step with more tasks than slots is rejected before anything runs. In a supervised run, a ready role starts only when its host has a free slot.
+
+### 5 Handoffs and recovery
+
+![Diagram 5: Handoffs and recovery](docs/diagrams/05.png)
+
+Workers do not pass results to each other directly. Each output returns to the coordinator, which supplies it as input to the downstream tasks that declare the dependency. In a [supervised run](docs/supervision.md), the supervisor checks each output against any policy rules you set and records completion in a local job ledger before dependent roles start. Earlier outputs are marked as untrusted data in the next role’s prompt.
+
+If a worker’s outcome is unknown, the supervisor holds the role and its slot, blocks the roles that depend on it and does not resend the work. Restarting with the same approval and state keeps completed results and leaves held roles on hold. To recover a role, first check what happened on its host or provider, then confirm the recovery with written evidence. Recovery records the role as failed and releases its slot. It cannot supply a replacement output, so running the work again needs a new run ID and approval.
+
+### 6 Learning from a correction
+
+![Diagram 6: Learning from a correction](docs/diagrams/06.png)
+
+A reviewed reply can become a rule for later work. You write the rule and approve its exact preview through [correction intake](docs/intake.md). Recording a rule does not apply it: you select the saved revision for a run. Agency does not learn rules on its own.
+
+### 7 Verifying the change
+
+![Diagram 7: Verifying the change](docs/diagrams/07.png)
+
+For repository patches, the [Develop guide](docs/develop.md) uses a reviewer from a different provider and ties the review to the exact patch, so an edited patch needs a new review. With separate approval, [acceptance tests](docs/changes.md) run in a disposable clone, leaving the source repository unchanged. An [optional Linux sandbox](docs/isolation.md) can isolate that test run. Review and test records are unsigned local files.
+
+### 8 Choosing a worker host
+
+![Diagram 8: Choosing a worker host](docs/diagrams/08.png)
+
+*Optional.* Work can run on your machine or, over OpenSSH, on a trusted host you have already configured. A supervised run prefers an eligible local route over a remote one, and one approval of its exact preview covers every role listed there. Recording a role’s completion releases its slot automatically, while an unknown outcome keeps the slot held until you resolve it.
+
+Claiming a slot directly from the ledger works differently: it picks the least-loaded host from the ones you list and holds the slot until you release it. Each remote prompt you send directly, outside a supervised run, needs its own approval. Neither path checks whether a host is reachable. A separate readiness check is optional. See the [Distributed guide](docs/distributed.md).
+
+### 9 Slack requests and recovery
+
+![Diagram 9: Slack requests and recovery](docs/diagrams/09.png)
+
+*Optional.* With your approval, Agency can poll one Slack thread for new replies. Polling stores a hash of each reply’s text, not the text itself. To review a reply, you fetch its text with separate consent. Reading a Slack reply and sending its text to a worker are [separate, approved steps](docs/distributed.md#split-review-then-send-dispatch-agencydispatch). The send approval covers the exact text, host and provider you reviewed. If the outcome is unknown, Agency holds the request instead of resending it, and you check what happened before continuing. The worker’s reply stays local. A short [completion notice](docs/remote-work.md) can be posted to the thread with separate approval.
+
+### 10 Delivering a reviewed change
+
+![Diagram 10: Delivering a reviewed change](docs/diagrams/10.png)
+
+*Optional.* The diagram shows local delivery only: after you approve the exact preview, Agency creates a topic branch in a [local bare repository](docs/promote.md). Opening one [unmerged pull request](docs/develop.md#step-3-optional-approval-digest-gated-github-pull-request) is a separate workflow with its own approval. A separate read-only check (`agency.landing`) queries the named repository's remote on invocation to confirm that a branch points to the expected commit. Merging, deployment and activation remain yours to do.
+
 ## Start from a checkout
 
 This README covers Agency 1.0.0, run from a source checkout with no PyPI package and no long-term compatibility guarantee. Run commands from the repository root (the directory containing this file); `examples/`, `skills/` and `tests/` are part of the checkout, not the installable package.
@@ -108,79 +181,6 @@ python3 -m examples.select_guides --json
 ```
 
 It previews the four checkout guides mapped to roles in a `feature` team preview (alongside a no-catalog baseline) plus two temporary custom `SKILL.md` guides written in a temporary directory across matching and non-matching requests in a `build` preview. Individual role selections—each role’s selected guides and context—appear in the per-role worker lines printed by default, and in full detail (including match reasons and the no-catalog baseline per role) with `--json`. To assign guides to individual roles in your own preview, see the [Skills guide](docs/skills.md) (`python3 -m agency.assemble`) and the [Skill guide index](docs/guide-index.md).
-
-## Illustrated walkthrough
-
-These ten diagrams describe Agency’s architecture, from the system map to delivery of a reviewed change. The first seven cover the core workflow. The last three cover optional features that you set up and approve separately. Agency does not provide autonomous chat-driven coordination, unattended dispatch, cloud worker provisioning, automatic rule learning, production access controls, automatic merge or deployment. The [Architecture Map](docs/architecture.md) lists the modules, tests and limits.
-
-- **Core:** [1 How Agency works](#1-how-agency-works) · [2 Ten specialist roles](#2-ten-specialist-roles) · [3 Building a worker](#3-building-a-worker) · [4 Parallel work and dependencies](#4-parallel-work-and-dependencies) · [5 Handoffs and recovery](#5-handoffs-and-recovery) · [6 Learning from a correction](#6-learning-from-a-correction) · [7 Verifying the change](#7-verifying-the-change)
-- **Optional:** [8 Choosing a worker host](#8-choosing-a-worker-host) · [9 Slack requests and recovery](#9-slack-requests-and-recovery) · [10 Delivering a reviewed change](#10-delivering-a-reviewed-change)
-
-### 1 How Agency works
-
-![Diagram 1: How Agency works](docs/diagrams/01.png)
-
-This is the system map. A plan names its tasks, inputs, guides and dependencies. The coordinator checks the plan, runs the tasks that are ready and records a trace. Missing inputs pause the dependent work, and an invalid plan fails before any task runs. See the [Contract](#contract).
-
-Team runs can also use the optional [supervisor](docs/supervision.md), which requires approval of an exact preview and keeps durable local records of each role’s state. Worker hosts, Slack and Git delivery connect through separate optional modules.
-
-### 2 Ten specialist roles
-
-![Diagram 2: Ten specialist roles](docs/diagrams/02.png)
-
-The built-in roles are planner, architect, researcher, builder, debugger, tester, reviewer, auditor, analyst and writer. A team template uses only the roles it needs. Roles shape a worker’s instructions; they do not grant system or repository permissions.
-
-### 3 Building a worker
-
-![Diagram 3: Building a worker](docs/diagrams/03.png)
-
-An [offline team assembly](docs/assembly.md) shows each worker’s role, guides and selected context before anything runs. You choose which [starter guides](#skill-guides) to offer and which roles may receive them. The preview dispatches no work.
-
-### 4 Parallel work and dependencies
-
-![Diagram 4: Parallel work and dependencies](docs/diagrams/04.png)
-
-Independent tasks can run at the same time, while a dependent task waits for every result it needs. A missing input pauses only the work that depends on it. In a JSON plan, tasks at the same step run in parallel, and a step with more tasks than slots is rejected before anything runs. In a supervised run, a ready role starts only when its host has a free slot.
-
-### 5 Handoffs and recovery
-
-![Diagram 5: Handoffs and recovery](docs/diagrams/05.png)
-
-Workers do not pass results to each other directly. Each output returns to the coordinator, which supplies it as input to the downstream tasks that declare the dependency. In a [supervised run](docs/supervision.md), the supervisor checks each output against any policy rules you set and records completion in a local job ledger before dependent roles start. Earlier outputs are marked as untrusted data in the next role’s prompt.
-
-If a worker’s outcome is unknown, the supervisor holds the role and its slot, blocks the roles that depend on it and does not resend the work. Restarting with the same approval and state keeps completed results and leaves held roles on hold. To recover a role, first check what happened on its host or provider, then confirm the recovery with written evidence. Recovery records the role as failed and releases its slot. It cannot supply a replacement output, so running the work again needs a new run ID and approval.
-
-### 6 Learning from a correction
-
-![Diagram 6: Learning from a correction](docs/diagrams/06.png)
-
-A reviewed reply can become a rule for later work. You write the rule and approve its exact preview through [correction intake](docs/intake.md). Recording a rule does not apply it: you select the saved revision for a run. Agency does not learn rules on its own.
-
-### 7 Verifying the change
-
-![Diagram 7: Verifying the change](docs/diagrams/07.png)
-
-For repository patches, the [Develop guide](docs/develop.md) uses a reviewer from a different provider and ties the review to the exact patch, so an edited patch needs a new review. With separate approval, [acceptance tests](docs/changes.md) run in a disposable clone, leaving the source repository unchanged. An [optional Linux sandbox](docs/isolation.md) can isolate that test run. Review and test records are unsigned local files.
-
-### 8 Choosing a worker host
-
-![Diagram 8: Choosing a worker host](docs/diagrams/08.png)
-
-*Optional.* Work can run on your machine or, over OpenSSH, on a trusted host you have already configured. A supervised run prefers an eligible local route over a remote one, and one approval of its exact preview covers every role listed there. Recording a role’s completion releases its slot automatically, while an unknown outcome keeps the slot held until you resolve it.
-
-Claiming a slot directly from the ledger works differently: it picks the least-loaded host from the ones you list and holds the slot until you release it. Each remote prompt you send directly, outside a supervised run, needs its own approval. Neither path checks whether a host is reachable. A separate readiness check is optional. See the [Distributed guide](docs/distributed.md).
-
-### 9 Slack requests and recovery
-
-![Diagram 9: Slack requests and recovery](docs/diagrams/09.png)
-
-*Optional.* With your approval, Agency can poll one Slack thread for new replies. Polling stores a hash of each reply’s text, not the text itself. To review a reply, you fetch its text with separate consent. Reading a Slack reply and sending its text to a worker are [separate, approved steps](docs/distributed.md#split-review-then-send-dispatch-agencydispatch). The send approval covers the exact text, host and provider you reviewed. If the outcome is unknown, Agency holds the request instead of resending it, and you check what happened before continuing. The worker’s reply stays local. A short [completion notice](docs/remote-work.md) can be posted to the thread with separate approval.
-
-### 10 Delivering a reviewed change
-
-![Diagram 10: Delivering a reviewed change](docs/diagrams/10.png)
-
-*Optional.* The diagram shows local delivery only: after you approve the exact preview, Agency creates a topic branch in a [local bare repository](docs/promote.md). Opening one [unmerged pull request](docs/develop.md#step-3-optional-approval-digest-gated-github-pull-request) is a separate workflow with its own approval. A separate read-only check (`agency.landing`) queries the named repository's remote on invocation to confirm that a branch points to the expected commit. Merging, deployment and activation remain yours to do.
 
 ## See the browser walkthrough
 
