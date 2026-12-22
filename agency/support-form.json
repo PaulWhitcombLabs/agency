@@ -1,0 +1,71 @@
+{
+  "scenario": "support-form",
+  "slots": 3,
+  "max_steps": 2,
+  "inputs": {
+    "account": "Sign in before submitting.",
+    "hint": "Please enter a message."
+  },
+  "guides": {
+    "layout@1": "Display the fields in the requested order.",
+    "access@1": "Preserve the sign-in requirement.",
+    "copy@1": "Keep the hint wording unchanged.",
+    "inspect@1": "Collect the three artifacts for review."
+  },
+  "tasks": [
+    {
+      "id": "build",
+      "role": "builder",
+      "skill": "layout@1",
+      "output": "layout",
+      "context": [
+        "fields"
+      ],
+      "step": 1,
+      "depends_on": [],
+      "worker": "compose"
+    },
+    {
+      "id": "access",
+      "role": "developer",
+      "skill": "access@1",
+      "output": "sign-in",
+      "context": [
+        "account"
+      ],
+      "step": 1,
+      "depends_on": [],
+      "worker": "compose"
+    },
+    {
+      "id": "copy",
+      "role": "writer",
+      "skill": "copy@1",
+      "output": "wording",
+      "context": [
+        "hint"
+      ],
+      "step": 1,
+      "depends_on": [],
+      "worker": "compose"
+    },
+    {
+      "id": "review",
+      "role": "checker",
+      "skill": "inspect@1",
+      "output": "review-notes",
+      "context": [
+        "layout",
+        "sign-in",
+        "wording"
+      ],
+      "step": 2,
+      "depends_on": [
+        "build",
+        "access",
+        "copy"
+      ],
+      "worker": "compose"
+    }
+  ]
+}

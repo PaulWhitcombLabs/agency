@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agency-orchestrator"
+version = "1.0.0"
+description = "Stdlib-only Python orchestration CLI for offline tutorials, environment diagnostics, team prompt previews, local project memory, reviewed single-file patch delivery, and optional distributed building blocks."
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = []
+
+[tool.setuptools]
+packages = ["agency", "agency.showcase"]
+
+[tool.setuptools.package-data]
+agency = ["support-form.json"]

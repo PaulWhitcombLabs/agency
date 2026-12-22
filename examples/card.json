@@ -1,0 +1,55 @@
+{
+  "scenario": "title-card",
+  "slots": 2,
+  "max_steps": 2,
+  "inputs": {
+    "title": "Winter market",
+    "when": "Saturday at noon"
+  },
+  "guides": {
+    "heading@1": "Use uppercase for the title.",
+    "lines@1": "Combine the supplied lines in order."
+  },
+  "tasks": [
+    {
+      "id": "heading",
+      "role": "writer",
+      "skill": "heading@1",
+      "worker": "uppercase",
+      "output": "headline",
+      "context": [
+        "title"
+      ],
+      "depends_on": [],
+      "step": 1
+    },
+    {
+      "id": "date",
+      "role": "editor",
+      "skill": "lines@1",
+      "worker": "compose",
+      "output": "date-line",
+      "context": [
+        "when"
+      ],
+      "depends_on": [],
+      "step": 1
+    },
+    {
+      "id": "assemble",
+      "role": "publisher",
+      "skill": "lines@1",
+      "worker": "compose",
+      "output": "card",
+      "context": [
+        "headline",
+        "date-line"
+      ],
+      "depends_on": [
+        "heading",
+        "date"
+      ],
+      "step": 2
+    }
+  ]
+}
