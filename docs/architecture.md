@@ -13,7 +13,7 @@ Ordinary runs have no OS sandbox or process isolation. The one exception is [`ag
 
 ## Plugin Packaging
 
-The repository root is also a Claude Code plugin ([Plugin guide](plugins.md)). `scripts/agency_cli.py` runs the included `agency` package from any folder. `plugin-skills/run-agency/` is the helper skill that tells an assistant how to call it. `scripts/check_plugin_install.py` checks installation with the real program. The plugin adds no hooks or background services.
+The repository root is also a Claude Code and Codex plugin ([Plugin guide](plugins.md)). `scripts/agency_cli.py` runs the included `agency` package from any folder. `plugin-skills/run-agency/` is the helper skill that tells an assistant how to call it. `scripts/check_plugin_install.py` checks installation with the real programs. The plugin adds no hooks or background services.
 
 ## 10-Diagram Implementation Map
 

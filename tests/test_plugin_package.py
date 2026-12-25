@@ -1,4 +1,4 @@
-"""The repository is a well-formed plugin and marketplace for Claude Code.
+"""The repository is a well-formed plugin and marketplace for Claude Code and Codex.
 
 ``check(root)`` returns a list of problems. The negative controls below seed one
 defect into a disposable copy and require the matching problem.
@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MANIFESTS = {
     "claude marketplace": ".claude-plugin/marketplace.json",
     "claude plugin": ".claude-plugin/plugin.json",
+    "codex marketplace": ".agents/plugins/marketplace.json",
+    "codex plugin": ".codex-plugin/plugin.json",
 }
 LAUNCHER = "scripts/agency_cli.py"
 # Agency 1.0 defines skills/ as these four; run-agency is the plugin's helper.
@@ -26,13 +28,14 @@ SKILLS = frozenset({
     "agent-spec-writer", "delivery-verification", "project-kickoff",
     "prove-checks-both-ways", "run-agency",
 })
-# Paths that the program starts, loads or installs from on its own.
+# Paths that either program starts, loads or installs from on its own.
 FORBIDDEN_PATHS = (
     "hooks", ".mcp.json", ".app.json", ".lsp.json", "commands", "agents",
     "monitors", "bin", "output-styles", "themes", "workflows", "evals",
     "SKILL.md", "plugin.json", "settings.json", "CLAUDE.md", "AGENTS.md",
-    ".claude", ".gitmodules", "package.json", "package-lock.json",
-    "bun.lock", "bun.lockb",
+    ".claude", ".codex", ".gitmodules", "package.json", "package-lock.json",
+    "bun.lock", "bun.lockb", ".codex-plugin/migrated-command-skills",
+    ".agents/plugins/api_marketplace.json",
 )
 FORBIDDEN_KEYS = (
     "hooks", "mcpServers", "apps", "lspServers", "commands", "agents",
@@ -149,7 +152,7 @@ def check(root) -> list:
             or name.startswith(("claude-", "anthropic")):
         problems.append(f"claude plugin: unusable name {name!r}")
 
-    for label in ("claude plugin",):
+    for label in ("claude plugin", "codex plugin"):
         manifest = data[label]
         for key in ("name", "version", "description"):
             if not isinstance(manifest.get(key), str) or not manifest[key].strip():
@@ -160,17 +163,21 @@ def check(root) -> list:
             problems.append(f"{label}: version {manifest.get('version')!r} is not {version!r}")
         if manifest.get("description") != description:
             problems.append(f"{label}: description differs between manifests")
+    if "skills" not in data["codex plugin"]:
+        problems.append("codex plugin: missing skills")
 
-    claude_market = data["claude marketplace"]
+    claude_market, codex_market = data["claude marketplace"], data["codex marketplace"]
     market = claude_market.get("name")
     if not isinstance(market, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", market):
         problems.append(f"claude marketplace: unusable name {market!r}")
+    if codex_market.get("name") != market:
+        problems.append(f"codex marketplace: marketplace name {codex_market.get('name')!r} is not {market!r}")
     if not _dict(claude_market.get("owner")).get("name"):
         problems.append("claude marketplace: missing owner.name")
     if not (claude_market.get("description") or _dict(claude_market.get("metadata")).get("description")):
         problems.append("claude marketplace: missing description")
 
-    for label, marketplace in (("claude marketplace", claude_market),):
+    for label, marketplace in (("claude marketplace", claude_market), ("codex marketplace", codex_market)):
         entries = _entries(marketplace)
         if len(entries) != 1:
             problems.append(f"{label}: must list exactly one plugin")
@@ -183,6 +190,8 @@ def check(root) -> list:
             if entry.get("name") != name:
                 problems.append(f"{label}: entry name {entry.get('name')!r} is not {name!r}")
             source = entry.get("source")
+            if label == "codex marketplace" and isinstance(source, dict):
+                source = source.get("path") if source.get("source") == "local" else None
             if source != "./":
                 problems.append(f'{label}: plugin source must be "./"')
 
@@ -195,7 +204,8 @@ def check(root) -> list:
     for relative in FORBIDDEN_PATHS:
         if os.path.lexists(root / relative):
             problems.append(f"forbidden path: {relative}")
-    for folder, allowed in ((".claude-plugin", {"marketplace.json", "plugin.json", "icon.png"}),):
+    for folder, allowed in ((".claude-plugin", {"marketplace.json", "plugin.json", "icon.png"}),
+                            (".codex-plugin", {"plugin.json", "migrated-command-skills"})):
         if (root / folder).is_dir():
             for extra in sorted({p.name for p in (root / folder).iterdir()} - allowed):
                 problems.append(f"unexpected file: {folder}/{extra}")
@@ -208,7 +218,7 @@ def check(root) -> list:
         problems.append(f"launcher missing: {LAUNCHER}")
 
     every_skill = set()
-    for program in ("claude",):
+    for program in ("claude", "codex"):
         files = _skill_files(root, program, data[f"{program} plugin"], problems)
         every_skill.update(files)
         folders = [p.parent.name for p in files]
@@ -254,7 +264,7 @@ def copy_package(destination: Path, source: Path = ROOT) -> Path:
     """Copy the parts of the repository that the plugin checks look at."""
     destination.mkdir(parents=True)
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
-    for name in (".claude-plugin", "skills",
+    for name in (".claude-plugin", ".codex-plugin", ".agents", "skills",
                  "plugin-skills", "scripts", "agency"):
         if (source / name).is_dir():
             shutil.copytree(source / name, destination / name, ignore=ignore, symlinks=True)
@@ -302,36 +312,38 @@ def _symlink_skill(root):
 
 # (defect class, how to seed it, text that must appear among the problems)
 DEFECTS = (
-    ("wrong version in one file", _set("claude plugin", "version", "9.9.9"),
-     "claude plugin: version '9.9.9'"),
+    ("wrong version in one file", _set("codex plugin", "version", "9.9.9"),
+     "codex plugin: version '9.9.9'"),
     ("entry version drifts", _set_entry("claude marketplace", "version", "9.9.9"),
      "claude marketplace: version '9.9.9'"),
-    ("description drifts", _set_entry("claude marketplace", "description", "Other."),
-     "claude marketplace: description differs"),
-    ("plugin name mismatch", _set("claude plugin", "name", "other-name"),
-     "is not 'other-name'"),
+    ("description drifts", _set("codex plugin", "description", "Other."),
+     "codex plugin: description differs"),
+    ("plugin name mismatch", _set("codex plugin", "name", "other-name"),
+     "codex plugin: name 'other-name'"),
     ("entry name mismatch", _set_entry("claude marketplace", "name", "other-name"),
      "claude marketplace: entry name 'other-name'"),
+    ("marketplace name mismatch", _set("codex marketplace", "name", "other-market"),
+     "codex marketplace: marketplace name 'other-market'"),
     ("source moved", _set_entry("claude marketplace", "source", "./agency"),
      'claude marketplace: plugin source must be "./"'),
-    ("edited JSON", _write(MANIFESTS["claude marketplace"], '{"name": '),
-     "claude marketplace: .claude-plugin/marketplace.json is not valid JSON"),
+    ("edited JSON", _write(MANIFESTS["codex marketplace"], '{"name": '),
+     "codex marketplace: .agents/plugins/marketplace.json is not valid JSON"),
     ("manifest deleted", lambda r: (r / MANIFESTS["claude plugin"]).unlink(),
      "claude plugin: .claude-plugin/plugin.json is missing"),
     ("required field removed", lambda r: _edit_json(r, "claude marketplace", lambda d: d.pop("owner")),
      "claude marketplace: missing owner.name"),
-    ("hook key", _set("claude plugin", "hooks", "./h.json"),
-     "claude plugin: forbidden key 'hooks'"),
+    ("hook key", _set("codex plugin", "hooks", "./h.json"),
+     "codex plugin: forbidden key 'hooks'"),
     ("entry brings a server", _set_entry("claude marketplace", "mcpServers", {}),
      "claude marketplace: forbidden key 'mcpServers'"),
     ("extra hooks file", _write("hooks/hooks.json", "{}"), "forbidden path: hooks"),
     ("extra server file", _write(".mcp.json", "{}"), "forbidden path: .mcp.json"),
     ("root skill", _write("SKILL.md", "x"), "forbidden path: SKILL.md"),
     ("deleted skill", lambda r: (r / "skills/project-kickoff/SKILL.md").unlink(),
-     "claude plugin: skill not exposed: project-kickoff"),
-    ("helper not listed", lambda r: _edit_json(r, "claude plugin",
-                                               lambda d: d.pop("skills")),
-     "claude plugin: skill not exposed: run-agency"),
+     "codex plugin: skill not exposed: project-kickoff"),
+    ("helper not listed", lambda r: _edit_json(r, "codex plugin",
+                                               lambda d: d.__setitem__("skills", "./skills/")),
+     "codex plugin: skill not exposed: run-agency"),
     ("extra skill", _write("skills/extra/SKILL.md", "---\nname: extra\ndescription: x\n---\n"),
      "claude plugin: unexpected skill: extra"),
     ("bad front matter", _replace("skills/project-kickoff/SKILL.md", "name: project-kickoff",

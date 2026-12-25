@@ -12,7 +12,7 @@ A catalog comes in two formats:
 
 The rest of this page covers schema 2.
 
-The steps below assume a repository checkout. An installed Python package may not include `skills/`. To have Claude Code use these guides as skills, [install the plugin](plugins.md) instead.
+The steps below assume a repository checkout. An installed Python package may not include `skills/`. To have Claude Code or Codex use these guides as skills, [install the plugin](plugins.md) instead.
 
 ## Choose guides
 

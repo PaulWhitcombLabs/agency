@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Install this repository as a plugin with a real Claude Code program.
+"""Install this repository as a plugin with a real Claude Code or Codex program.
 
-    python3 scripts/check_plugin_install.py claude [--program PATH]
+    python3 scripts/check_plugin_install.py {claude|codex} [--program PATH]
         [--git] [--working-tree] [--source DIR] [--base DIR] [--log FILE]
 
 In a new, empty home and with an environment built from scratch (no sign-in, no
@@ -179,7 +179,7 @@ def bump(repo, manifests):
     return old, new
 
 
-# The program ------------------------------------------------------------
+# The two programs ------------------------------------------------------------
 
 class Claude:
     name = "claude"
@@ -235,6 +235,63 @@ class Claude:
         expect(not listed, "a marketplace is still configured")
 
 
+class Codex:
+    name = "codex"
+    manifests = (".agents/plugins/marketplace.json", ".codex-plugin/plugin.json")
+
+    def __init__(self, run, program, plugin, market):
+        self.run, self.program = run, program
+        self.plugin, self.market = plugin, market
+        self.id = "%s@%s" % (plugin, market)
+
+    def call(self, *arguments, **options):
+        return self.run(self.program, "plugin", *arguments, **options)
+
+    def add(self, source):
+        self.call("marketplace", "add", source)
+
+    def install(self):
+        self.call("add", self.id)
+
+    def installed(self):
+        return parse_json(self.call("list", "--json"))["installed"]
+
+    def locate(self, version):
+        items = self.installed()
+        expect([i["pluginId"] for i in items] == [self.id], "list does not show exactly " + self.id)
+        expect(items[0].get("enabled"), "the plugin is not enabled")
+        expect(items[0]["version"] == version, "installed version is %s, expected %s"
+               % (items[0]["version"], version))
+        home = Path(self.run.env["CODEX_HOME"])
+        return home / "plugins" / "cache" / self.market / self.plugin / version
+
+    def skills(self):
+        """What a new session would be told about, without calling a model."""
+        pattern = re.compile(re.escape(self.plugin) + r":([\w.-]+): \(file[^)]*\)")
+        output = self.run(self.program, "debug", "prompt-input", "hi",
+                          show=lambda text: "\n".join(m.group(0) for m in pattern.finditer(text)))
+        return [m.group(1) for m in pattern.finditer(output)]
+
+    def update(self, from_git):
+        if from_git:
+            self.call("marketplace", "upgrade", self.market)
+        else:  # "upgrade" is for Git marketplaces only
+            self.call("add", self.id)
+
+    def uninstall(self):
+        # This order: removing the marketplace first leaves the skills active.
+        self.call("remove", self.id)
+        self.call("marketplace", "remove", self.market)
+
+    def nothing_left(self):
+        expect(not self.installed(), "a plugin is still installed")
+        config = Path(self.run.env["CODEX_HOME"]) / "config.toml"
+        text = config.read_text(encoding="utf-8") if config.exists() else ""
+        expect(self.id not in text and "[marketplaces." not in text,
+               "config.toml still names the plugin or a marketplace")
+        expect(not self.skills(), "skills are still loaded")
+
+
 # The check -------------------------------------------------------------------
 
 def snapshot(folder):
@@ -270,7 +327,7 @@ def use(run, client, version, work):
 
 def check(run, args, program, work):
     home, repo = work / "home", work / "repo"
-    for folder in (home / ".claude", work / "tmp", work / "unrelated folder"):
+    for folder in (home / ".codex", home / ".claude", work / "tmp", work / "unrelated folder"):
         folder.mkdir(parents=True)
     run.hide(work, "<work>")
     run.hide(home, "<home>")
@@ -282,7 +339,7 @@ def check(run, args, program, work):
     paths += [os.path.dirname(sys.executable), "/usr/local/bin", "/usr/bin", "/bin"]
     run.env = {
         "PATH": os.pathsep.join(dict.fromkeys(paths)), "HOME": str(home), "LANG": "C.UTF-8",
-        "TMPDIR": str(work / "tmp"),
+        "TMPDIR": str(work / "tmp"), "CODEX_HOME": str(home / ".codex"),
         "CLAUDE_CONFIG_DIR": str(home / ".claude"),
         "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_AUTOUPDATER": "1",
         "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0",
@@ -294,7 +351,7 @@ def check(run, args, program, work):
     run(program, "--version")
 
     copy_tree(run, args.source, repo, args.working_tree)
-    cls = {"claude": Claude}[args.client]
+    cls = {"claude": Claude, "codex": Codex}[args.client]
     plugin = read_json(repo / cls.manifests[1]).get("name")
     market = read_json(repo / cls.manifests[0]).get("name")
     version = read_json(repo / cls.manifests[1]).get("version")
@@ -336,15 +393,15 @@ def check(run, args, program, work):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("client", choices=("claude",))
-    parser.add_argument("--program", help="path of the claude program")
+    parser.add_argument("client", choices=("claude", "codex"))
+    parser.add_argument("--program", help="path of the claude or codex program")
     parser.add_argument("--git", action="store_true", help="add the marketplace by Git URL")
     parser.add_argument("--working-tree", action="store_true",
                         help="test the current files instead of the last commit")
     parser.add_argument("--source", type=Path, default=Path(__file__).resolve().parent.parent,
                         help="repository to test (default: the one holding this script)")
     parser.add_argument("--base", type=Path, help="folder for the temporary home (default: the "
-                        "system temporary folder)")
+                        "system temporary folder; your home for codex, which objects to /tmp)")
     parser.add_argument("--log", type=Path, help="also write the output to this file")
     args = parser.parse_args(argv)
     args.source = args.source.resolve()
@@ -364,7 +421,7 @@ def main(argv=None):
         run.hide(args.source, "<source>")
         run.hide(program, args.client)
         run.hide(sys.executable, "python3")
-        base = args.base or Path(tempfile.gettempdir())
+        base = args.base or (Path.home() if args.client == "codex" else Path(tempfile.gettempdir()))
         try:
             with tempfile.TemporaryDirectory(prefix="plugin-check-", dir=base.resolve()) as work:
                 check(run, args, program, Path(work))

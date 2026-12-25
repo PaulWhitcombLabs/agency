@@ -6,7 +6,7 @@ The core runs offline on Python 3.10+ with only the standard library; basic loca
 
 ## Install as a plugin
 
-You can add Agency to Claude Code as a plugin. Your assistant can then use Agency's skills and run its toolkit from any folder, and you do not need a copy of this repository.
+You can add Agency to Claude Code or Codex as a plugin. Your assistant can then use Agency's skills and run its toolkit from any folder, and you do not need a copy of this repository.
 
 You get five skills (written instructions your assistant can follow):
 
@@ -16,9 +16,9 @@ You get five skills (written instructions your assistant can follow):
 - `delivery-verification`: confirm that finished work really is on the intended remote branch.
 - `run-agency`: run the Python toolkit that comes with the plugin.
 
-You need Python 3.10 or newer (as `python3`), Git, and Claude Code.
+You need Python 3.10 or newer (as `python3`), Git, and Claude Code or Codex.
 
-Installing runs none of Agency's code and adds no hooks (commands that start by themselves). During install, the only network use is Claude Code fetching this repository. The [plugin guide](docs/plugins.md) covers approval rules, versions, name clashes and troubleshooting.
+Installing runs none of Agency's code and adds no hooks (commands that start by themselves). During install, the only network use is Claude Code or Codex fetching this repository. The [plugin guide](docs/plugins.md) covers approval rules, versions, name clashes and troubleshooting.
 
 Tested on Linux. Windows and macOS are untested.
 
@@ -36,6 +36,21 @@ claude plugin install agency-toolkit@agency-toolkit
 - **Try it:** ask "Run the Agency doctor" (a check of what works on your computer). Or ask for a skill by its full name, which starts with the plugin's name: "Use agency-toolkit:project-kickoff to start this task."
 - **Update:** run `claude plugin marketplace update agency-toolkit`, then `claude plugin update agency-toolkit@agency-toolkit`. Then reload or start a new session.
 - **Uninstall:** run `claude plugin uninstall agency-toolkit@agency-toolkit`, then `claude plugin marketplace remove agency-toolkit`.
+
+### Codex
+
+Run these two commands in your terminal. The first adds this repository as a marketplace (a plugin catalog). The second installs the plugin from it. Both are named `agency-toolkit`, so the name appears twice.
+
+```bash
+codex plugin marketplace add PaulWhitcombLabs/agency
+codex plugin add agency-toolkit@agency-toolkit
+```
+
+- **Check that it installed:** `codex plugin list` shows `agency-toolkit@agency-toolkit` as installed and enabled.
+- **Start using it:** start a new Codex session.
+- **Try it:** ask "Run the Agency doctor" (a check of what works on your computer). Or ask for a skill by its full name, which starts with the plugin's name: "Use agency-toolkit:project-kickoff to start this task."
+- **Update:** run `codex plugin marketplace upgrade agency-toolkit`. Then start a new session.
+- **Uninstall:** run `codex plugin remove agency-toolkit@agency-toolkit`, then `codex plugin marketplace remove agency-toolkit`. Keep this order. If you remove the marketplace first, the skills stay active.
 
 You can also use Agency [from a checkout](#start-from-a-checkout) without any plugin.
 
@@ -171,7 +186,7 @@ Ordinary runs have no OS sandbox or process isolation. Ordinary [local promotion
 | If you want to… | Start here |
 | --- | --- |
 | Run the end-to-end local workflow (Linux sandbox and disposable Git; deterministic role, simulated Slack and structural patch reviewer stand-ins) | [End-to-end local workflow](#end-to-end-local-workflow) (`python3 -m examples.workflow [--json]`) |
-| Install as a Claude Code plugin, or fix a plugin problem | [Plugin guide](docs/plugins.md) |
+| Install as a Claude Code or Codex plugin, or fix a plugin problem | [Plugin guide](docs/plugins.md) |
 | Check your environment, install the Python package, or run live provider teams | [Quickstart](docs/quickstart.md) (`python3 -m agency.doctor`, `agency.team`) |
 | Run the guided offline tutorial | [Offline Tutorial](docs/tutorial.md) (`python3 -m agency.tutorial`) |
 | Run the offline acceptance checks and review limits | [Release Guide](docs/release.md) |
@@ -207,7 +222,7 @@ Agency 1.0.0 supplies four starter guides in its `skills/` folder:
 | [prove-checks-both-ways](skills/prove-checks-both-ways/SKILL.md) | Showing that a check passes good input and fails bad input |
 | [delivery-verification](skills/delivery-verification/SKILL.md) | Confirming accepted work is on the intended remote branch |
 
-Guides are advisory text and grant no permissions. The Agency toolkit never loads them by itself: it reads them only when named in an explicit catalog manifest, and assigns a guide only when its role and terms match the request. If you [install the plugin](#install-as-a-plugin), Claude Code lists these guides as skills and may use one when your request fits.
+Guides are advisory text and grant no permissions. The Agency toolkit never loads them by itself: it reads them only when named in an explicit catalog manifest, and assigns a guide only when its role and terms match the request. If you [install the plugin](#install-as-a-plugin), Claude Code or Codex lists these guides as skills and may use one when your request fits.
 
 Run the offline [guide selection example](examples/select_guides.py) (stdlib-only; no network access or checkout writes):
 
