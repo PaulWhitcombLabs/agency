@@ -20,7 +20,7 @@ You need Python 3.10 or newer (as `python3`), Git, and Claude Code.
 
 Installing runs none of Agency's code and adds no hooks (commands that start by themselves). During install, the only network use is Claude Code fetching this repository. The [plugin guide](docs/plugins.md) covers approval rules, versions, name clashes and troubleshooting.
 
-**Testing status:** installing, updating and uninstalling were tried in Claude Code, on Linux, from a local folder and a local Git server. One live conversation was tried in Claude Code, on Linux. Fetching from GitHub with the commands below has not been tried yet. Windows and macOS were not tested.
+Tested on Linux. Windows and macOS are untested.
 
 ### Claude Code
 

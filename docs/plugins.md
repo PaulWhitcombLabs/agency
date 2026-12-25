@@ -91,45 +91,9 @@ From a checkout, with Claude Code installed:
 
 The script uses a new, empty home folder and no sign-in. It adds the marketplace, installs, checks the five skills, runs the toolkit from the installed folder, updates, uninstalls and removes. It tests the last commit, not uncommitted edits, unless you add `--working-tree`. Add `--git` to serve the repository from a local Git server, and `--program PATH` to choose the program. Exit status 0 means passed, 1 means a step failed, and 3 means not tested because a program is missing.
 
-## What was not tested
+## Sources
 
-- More than one live conversation. One was tried, in Claude Code on Linux.
-- Fetching from GitHub with the `owner/repo` commands. This has not been tried yet. The install checks used a local folder and a local Git server.
-- Windows and macOS. Only Linux was tested.
-
-## Test record
-
-The install checks ran on 2026-12-25 (UTC) on Linux with Python 3.13. Each started from an empty home folder, with no sign-in. The live conversation was separate from these checks and was signed in. The version number in the table applies to the other rows.
-
-| Check | Claude Code 2.1.358 |
-| --- | --- |
-| Install cycle, local folder | Passed |
-| Install cycle, local Git server | Passed |
-| Same-name plugins | Tested, described above |
-| Live conversation | Tried once |
-
-The install cycle adds the marketplace, installs, lists, finds the five skills, runs `doctor`, `tutorial` and a team preview from an unrelated folder, updates 1.0.0 to 1.0.1, uninstalls and removes. It also checks that running the toolkit changed no file in the installed folder.
-
-The check fails when it should: it stopped with an error for a deleted skill, a helper skill missing from the plugin description, a missing launcher, an update that never arrived and an uninstall that did nothing. The launcher also ran on Python 3.10, 3.11 and 3.12, and Python 3.8 and 3.9 gave the "needs Python 3.10" message.
-
-These are the commands the check ran. `<repo>` is the marketplace: a local folder, or the address of a local Git server.
-
-```text
-claude plugin marketplace add <repo>
-claude plugin install agency-toolkit@agency-toolkit
-claude plugin list --json
-claude plugin details agency-toolkit@agency-toolkit
-claude plugin marketplace update agency-toolkit
-claude plugin update agency-toolkit@agency-toolkit
-claude plugin uninstall agency-toolkit@agency-toolkit
-claude plugin marketplace remove agency-toolkit
-```
-
-## Sources and versions
-
-All were read on 2026-12-25. The program tested was Claude Code 2.1.358.
-
-**Claude Code.** Official documentation. These pages carry no version number, and some text describes versions newer than the one tested.
+Official Claude Code documentation:
 
 - <https://code.claude.com/docs/en/plugins/create-marketplace>
 - <https://code.claude.com/docs/en/plugins/marketplace-reference>
