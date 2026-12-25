@@ -1,6 +1,6 @@
 # Skill guide index
 
-The four guides under [`skills/`](../skills/) are written advice for a person or agent to read. Having them in a checkout does **not** install, load or run them, and reading one grants no permissions. To use a guide, open its `SKILL.md`, check its limits and "do not use" notes, and give it to whoever is doing the work.
+The four guides under [`skills/`](../skills/) are written advice for a person or agent to read. Having them in a checkout does **not** install, load or run them, and reading one grants no permissions. If you [install the plugin](plugins.md), Claude Code lists them as skills and may use one when your request fits. To use a guide, open its `SKILL.md`, check its limits and "do not use" notes, and give it to whoever is doing the work.
 
 The examples below are requests you might make. They are not commands.
 

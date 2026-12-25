@@ -1,6 +1,6 @@
 # Agency 1.0.0 Release Guide
 
-This guide defines the repeatable offline acceptance workflow, capability boundaries, and explicit limits for Agency `1.0.0`, evaluated from a source checkout. It is not a publication or general-availability announcement.
+This guide defines the repeatable offline acceptance workflow, capability boundaries, and explicit limits for Agency `1.0.0`, evaluated from a source checkout. To install it as a plugin, see the [Plugin guide](plugins.md). It is not a publication or general-availability announcement.
 
 ## Repeatable Offline Acceptance (Clean Checkout)
 
@@ -52,13 +52,25 @@ The module names below are examples, not a complete inventory. See the [Architec
 
 - **Supported offline core (stdlib-only)**: Basic local runs using the local parallel DAG coordinator (`agency`, `agency.engine`), environment diagnostics (`agency.doctor`), guided offline tutorial (`agency.tutorial`), offline team prompt previews (`agency.team`), and private (`0600`) local SQLite project memory and restart-safe checkpoints (`agency.memory`, `agency.journal`).
 - **Optional Chrome/Chromium showcase**: The loopback browser walkthrough (`agency.showcase`) is separate from the stdlib-only core and requires Linux, loopback networking, and a trusted Chrome or Chromium binary.
-- **Included skill guides**: [`project-kickoff`](../skills/project-kickoff/SKILL.md), [`agent-spec-writer`](../skills/agent-spec-writer/SKILL.md), [`prove-checks-both-ways`](../skills/prove-checks-both-ways/SKILL.md), and [`delivery-verification`](../skills/delivery-verification/SKILL.md). They are advisory text, loaded only when a catalog names them, and available from a source checkout.
+- **Included skill guides**: [`project-kickoff`](../skills/project-kickoff/SKILL.md), [`agent-spec-writer`](../skills/agent-spec-writer/SKILL.md), [`prove-checks-both-ways`](../skills/prove-checks-both-ways/SKILL.md), and [`delivery-verification`](../skills/delivery-verification/SKILL.md). They are advisory text, available from a source checkout. The Agency toolkit loads them only when a catalog names them; an [installed plugin](plugins.md) also lists them as skills for Claude Code.
 - **Basic operator-approved corrections**: A reviewed reply is recorded only with separate digest approval, using operator-written fields, and applies only when selected by revision ([Corrections guide](corrections.md)). No automatic rule learning.
 - **Optional Git, provider, and distributed flows**: Separate from basic local runs, these optional modules require local tools (`git`, `gh`, `ssh`, or signed-in provider CLIs) and command-specific consent flags (except read-only `agency.landing`, which queries the named repository's remote on invocation without a consent flag): live text prompt teams (`agency.team` with `--live --approve` and local provider CLIs), reviewed single-file patch generation, gated pull requests, and read-only remote branch verification (`agency.develop`, `agency.pull`, `agency.landing`), plus distributed building blocks for slot claims, OpenSSH remote prompts, Slack notifications/reads, and split review-then-send dispatch (`agency.capacity`, `agency.remote`, `agency.chat`, `agency.inbox`, `agency.dispatch`). The developer chooses which pre-configured hosts to use.
 
+## Releasing a New Version
+
+The plugin and the toolkit share one version number. Claude Code users get an update only when it changes, so every release must raise it. Change it in all of these places:
+
+1. `pyproject.toml`
+2. `agency/__init__.py`: `__version__` and the first line of the description at the top
+3. `.claude-plugin/plugin.json`
+4. `PRODUCT_VERSION` in `tests/test_product_version.py`
+5. The version written in this guide and other documentation
+
+Then run the tests. Run the [install proof](plugins.md#rerun-the-install-proof) with Claude Code.
+
 ## Distribution and Registry Scope
 
-Agency `1.0.0` is run from a source checkout only. It is not published to PyPI or any other package registry, no publication is promised, and no long-term compatibility guarantee is implied.
+Agency `1.0.0` is run from a source checkout or from an installed [plugin](plugins.md), which is a copy of this repository. It is not published to PyPI or any other package registry, no publication is promised, and no long-term compatibility guarantee is implied.
 
 ## Evidence Requirements Before Enabling Integrations
 

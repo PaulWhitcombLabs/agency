@@ -11,6 +11,10 @@ This page maps each of the 10 reference diagrams in the [README](../README.md) t
 
 Ordinary runs have no OS sandbox or process isolation. The one exception is [`agency.isolation`](isolation.md), which is optional, needs a supported Linux host with bubblewrap already installed and explicit approval, and sandboxes only the acceptance test process. It applies to no other worker, callback or provider CLI, and does not guarantee safety against hostile code.
 
+## Plugin Packaging
+
+The repository root is also a Claude Code plugin ([Plugin guide](plugins.md)). `scripts/agency_cli.py` runs the included `agency` package from any folder. `plugin-skills/run-agency/` is the helper skill that tells an assistant how to call it. `scripts/check_plugin_install.py` checks installation with the real program. The plugin adds no hooks or background services.
+
 ## 10-Diagram Implementation Map
 
 ### Core workflow

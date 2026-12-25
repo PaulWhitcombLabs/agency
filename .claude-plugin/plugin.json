@@ -1,0 +1,14 @@
+{
+  "name": "agency-toolkit",
+  "version": "1.0.0",
+  "description": "Workflow skills and a standard-library Python toolkit for planning, checking and verifying agent work.",
+  "author": {
+    "name": "Agency Contributors"
+  },
+  "homepage": "https://github.com/PaulWhitcombLabs/agency",
+  "repository": "https://github.com/PaulWhitcombLabs/agency",
+  "license": "Apache-2.0",
+  "skills": [
+    "./plugin-skills/"
+  ]
+}

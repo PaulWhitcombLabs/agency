@@ -1,6 +1,6 @@
 # Agency Quickstart
 
-`agency-orchestrator` 1.0.0 is a Python 3.10+ standard-library-only package with no runtime dependencies. It is run from a source checkout, with no PyPI package and no long-term compatibility guarantee; see the [Release Guide](release.md) for its limits.
+`agency-orchestrator` 1.0.0 is a Python 3.10+ standard-library-only package with no runtime dependencies. It is run from a source checkout or from an installed [Claude Code plugin](plugins.md), with no PyPI package and no long-term compatibility guarantee; see the [Release Guide](release.md) for its limits.
 
 For a step-by-step offline walkthrough of project memory, team previews, checkpoint replay, and memory revisions, see the [Offline Tutorial](tutorial.md).
 
@@ -165,7 +165,7 @@ Four written guides are included in the source checkout:
 - [`prove-checks-both-ways`](../skills/prove-checks-both-ways/SKILL.md)
 - [`delivery-verification`](../skills/delivery-verification/SKILL.md)
 
-They are never loaded automatically: a catalog must name each one you want. Guides are advisory text and grant no capabilities.
+The Agency toolkit never loads them by itself: a catalog must name each one you want. An [installed plugin](plugins.md) does list them as skills for Claude Code. Guides are advisory text and grant no capabilities.
 
 ## Verification and Troubleshooting
 

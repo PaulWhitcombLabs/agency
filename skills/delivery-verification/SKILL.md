@@ -5,6 +5,8 @@ description: "Use when accepted work is claimed or required to be on a specific 
 
 # Delivery verification
 
+> Commands written `python3 -m agency.NAME` are for an Agency checkout. From an installed plugin, run `python3 -I "<plugin root>/scripts/agency_cli.py" NAME` with the same arguments; the plugin root is this SKILL.md's absolute path without its last three parts (`/x/skills/NAME/SKILL.md` gives `/x`). Stay in the user's folder; never `cd` into the plugin folder.
+
 Show that the accepted content is on the intended remote branch now. A successful push command, a "merged" label or a local branch does not show this.
 
 This applies only when the task includes delivery to a remote. If the work was accepted but not meant to be delivered yet, report "accepted, not delivered" and stop.

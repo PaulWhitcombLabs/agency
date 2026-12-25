@@ -10,6 +10,8 @@ description: >-
 
 # Project Kickoff
 
+> Commands written `python3 -m agency.NAME` are for an Agency checkout. From an installed plugin, run `python3 -I "<plugin root>/scripts/agency_cli.py" NAME` with the same arguments; the plugin root is this SKILL.md's absolute path without its last three parts (`/x/skills/NAME/SKILL.md` gives `/x`). Stay in the user's folder; never `cd` into the plugin folder.
+
 Use this skill to produce a verifiable kickoff brief before editing files,
 creating branches, or dispatching workers.
 

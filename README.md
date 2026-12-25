@@ -4,6 +4,41 @@ Agency is a Python toolkit for coordinating multi-step agent plans on your own m
 
 The core runs offline on Python 3.10+ with only the standard library; basic local runs need no browser, Git, provider CLIs or network access. The Linux Chrome/Chromium browser walkthrough and integrations for model providers, Git/GitHub, remote hosts and Slack are optional. You choose the hosts and approve gated actions. Local ledger and memory commands write when invoked, and read-only branch verification (`agency.landing`) queries the named repository's remote on invocation.
 
+## Install as a plugin
+
+You can add Agency to Claude Code as a plugin. Your assistant can then use Agency's skills and run its toolkit from any folder, and you do not need a copy of this repository.
+
+You get five skills (written instructions your assistant can follow):
+
+- `project-kickoff`: agree on scope, limits and checks before work starts.
+- `agent-spec-writer`: write clear roles and task descriptions for agents.
+- `prove-checks-both-ways`: show that a test passes on good input and fails on bad input.
+- `delivery-verification`: confirm that finished work really is on the intended remote branch.
+- `run-agency`: run the Python toolkit that comes with the plugin.
+
+You need Python 3.10 or newer (as `python3`), Git, and Claude Code.
+
+Installing runs none of Agency's code and adds no hooks (commands that start by themselves). During install, the only network use is Claude Code fetching this repository. The [plugin guide](docs/plugins.md) covers approval rules, versions, name clashes and troubleshooting.
+
+**Testing status:** installing, updating and uninstalling were tried in Claude Code, on Linux, from a local folder and a local Git server. One live conversation was tried in Claude Code, on Linux. Fetching from GitHub with the commands below has not been tried yet. Windows and macOS were not tested.
+
+### Claude Code
+
+Run these two commands in your terminal. The first adds this repository as a marketplace (a plugin catalog). The second installs the plugin from it. Both are named `agency-toolkit`, so the name appears twice.
+
+```bash
+claude plugin marketplace add PaulWhitcombLabs/agency
+claude plugin install agency-toolkit@agency-toolkit
+```
+
+- **Check that it installed:** `claude plugin list` shows `agency-toolkit@agency-toolkit` as enabled.
+- **Start using it:** start a new session. In a session that is already open, run `/reload-plugins`.
+- **Try it:** ask "Run the Agency doctor" (a check of what works on your computer). Or ask for a skill by its full name, which starts with the plugin's name: "Use agency-toolkit:project-kickoff to start this task."
+- **Update:** run `claude plugin marketplace update agency-toolkit`, then `claude plugin update agency-toolkit@agency-toolkit`. Then reload or start a new session.
+- **Uninstall:** run `claude plugin uninstall agency-toolkit@agency-toolkit`, then `claude plugin marketplace remove agency-toolkit`.
+
+You can also use Agency [from a checkout](#start-from-a-checkout) without any plugin.
+
 ## Illustrated walkthrough
 
 These ten diagrams describe Agency’s architecture, from the system map to delivery of a reviewed change. The first seven cover the core workflow. The last three cover optional features that you set up and approve separately. Agency does not provide autonomous chat-driven coordination, unattended dispatch, cloud worker provisioning, automatic rule learning, production access controls, automatic merge or deployment. The [Architecture Map](docs/architecture.md) lists the modules, tests and limits.
@@ -79,7 +114,7 @@ Claiming a slot directly from the ledger works differently: it picks the least-l
 
 ## Start from a checkout
 
-This README covers Agency 1.0.0, run from a source checkout with no PyPI package and no long-term compatibility guarantee. Run commands from the repository root (the directory containing this file); `examples/`, `skills/` and `tests/` are part of the checkout, not the installable package.
+Agency 1.0.0 can be run from a source checkout, as described here, or [installed as a plugin](#install-as-a-plugin). There is no PyPI package and no long-term compatibility guarantee. Run the commands below from the repository root (the directory containing this file); `examples/`, `skills/` and `tests/` are part of the checkout, not the installable package.
 
 ### End-to-end local workflow
 
@@ -136,7 +171,8 @@ Ordinary runs have no OS sandbox or process isolation. Ordinary [local promotion
 | If you want to… | Start here |
 | --- | --- |
 | Run the end-to-end local workflow (Linux sandbox and disposable Git; deterministic role, simulated Slack and structural patch reviewer stand-ins) | [End-to-end local workflow](#end-to-end-local-workflow) (`python3 -m examples.workflow [--json]`) |
-| Check your environment, install, or run live provider teams | [Quickstart](docs/quickstart.md) (`python3 -m agency.doctor`, `agency.team`) |
+| Install as a Claude Code plugin, or fix a plugin problem | [Plugin guide](docs/plugins.md) |
+| Check your environment, install the Python package, or run live provider teams | [Quickstart](docs/quickstart.md) (`python3 -m agency.doctor`, `agency.team`) |
 | Run the guided offline tutorial | [Offline Tutorial](docs/tutorial.md) (`python3 -m agency.tutorial`) |
 | Run the offline acceptance checks and review limits | [Release Guide](docs/release.md) |
 | Find the included modules, tests, and boundaries | [Architecture Map](docs/architecture.md) |
@@ -162,7 +198,7 @@ Ordinary runs have no OS sandbox or process isolation. Ordinary [local promotion
 
 ## Skill guides
 
-Agency 1.0.0 supplies four starter guides in the source checkout:
+Agency 1.0.0 supplies four starter guides in its `skills/` folder:
 
 | Guide | Use it for |
 | --- | --- |
@@ -171,7 +207,7 @@ Agency 1.0.0 supplies four starter guides in the source checkout:
 | [prove-checks-both-ways](skills/prove-checks-both-ways/SKILL.md) | Showing that a check passes good input and fails bad input |
 | [delivery-verification](skills/delivery-verification/SKILL.md) | Confirming accepted work is on the intended remote branch |
 
-Guides are advisory text, grant no permissions and are never auto-loaded; Agency reads them only when named in an explicit catalog manifest and assigns a guide only when its role and terms match the request.
+Guides are advisory text and grant no permissions. The Agency toolkit never loads them by itself: it reads them only when named in an explicit catalog manifest, and assigns a guide only when its role and terms match the request. If you [install the plugin](#install-as-a-plugin), Claude Code lists these guides as skills and may use one when your request fits.
 
 Run the offline [guide selection example](examples/select_guides.py) (stdlib-only; no network access or checkout writes):
 

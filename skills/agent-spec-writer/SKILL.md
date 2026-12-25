@@ -5,6 +5,8 @@ description: Activate when authoring or validating portable specialist agent spe
 
 # Agent Spec Writer
 
+> Commands written `python3 -m agency.NAME` are for an Agency checkout. From an installed plugin, run `python3 -I "<plugin root>/scripts/agency_cli.py" NAME` with the same arguments; the plugin root is this SKILL.md's absolute path without its last three parts (`/x/skills/NAME/SKILL.md` gives `/x`). Stay in the user's folder; never `cd` into the plugin folder.
+
 Author concise, portable, role-based agent specifications and task contracts that map cleanly onto Agency's public roster, skill catalog, scope model, and supervision policies.
 
 This file is an opt-in guide, not a built-in role. Built-in roles are the names in `agency.roster.ROLES`; this guide reaches a role only when a schema `2` catalog names it and the entry's role and at least one term match. Its writing advice applies to a specification for any model or host, with or without a particular command-line tool. The Python APIs and commands cited here apply only when using Agency.

@@ -1,0 +1,14 @@
+{
+  "name": "agency-toolkit",
+  "description": "Workflow skills and a standard-library Python toolkit for planning, checking and verifying agent work.",
+  "owner": {
+    "name": "Agency Contributors"
+  },
+  "plugins": [
+    {
+      "name": "agency-toolkit",
+      "source": "./",
+      "description": "Workflow skills and a standard-library Python toolkit for planning, checking and verifying agent work."
+    }
+  ]
+}
