@@ -46,7 +46,7 @@ codex plugin marketplace add PaulWhitcombLabs/agency
 codex plugin add agency-toolkit@agency-toolkit
 ```
 
-- **Check that it installed:** `codex plugin list` shows `agency-toolkit@agency-toolkit` as installed and enabled.
+- **Check that it installed:** `codex plugin list` shows `agency-toolkit@agency-toolkit` as installed and enabled. If it hangs, run `codex --disable remote_plugin plugin list`.
 - **Start using it:** start a new Codex session.
 - **Try it:** ask "Run the Agency doctor" (a check of what works on your computer). Or ask for a skill by its full name, which starts with the plugin's name: "Use agency-toolkit:project-kickoff to start this task."
 - **Update:** run `codex plugin marketplace upgrade agency-toolkit`. Then start a new session.
